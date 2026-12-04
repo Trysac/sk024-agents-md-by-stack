@@ -1,34 +1,8 @@
-# Testing
+# Testing Strategy
 
-## Running
+## Test Tiers
 
-```sh
-go test -cover .          # tests with coverage summary
-go run ./scripts/check    # every gate, as CI and the factory run it
-```
-
-## Policy
-
-- Statement coverage of the library (every package except `scripts/`) must stay at or above 80 %;
-  the gate fails below it.
-- Tests live in package `agentsmdbystack_test` and exercise the public API only. They assert every
-  observable effect: return values, returned errors (`errors.Is`) and their messages.
-- Prefer table-driven tests with `t.Run` subtests; document usage with runnable `Example`
-  functions, which `go test` verifies through their `// Output:` comments.
-- The race detector runs whenever cgo and a C compiler are available (always in Linux CI); the
-  gate prints why when it has to run without it.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
-
-## Tiers
-
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance on small
-  fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Start the file with `//go:build conformance`; `scripts/check` adds `-tags=conformance` only in CI
-  (unless `FABRICA_CI=1`). The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed
-  by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tagged tests skip cleanly when their tool is missing.
-
-## Layout
-
-`<file>_test.go` sits next to the file it tests. Fixtures and golden files go in `testdata/`.
+1. **Unit & Rule Coverage (`agentsmdbystack_test.go`)**: Exercises `Detect`, `Generate`, `Verify`, `FormatReport`, and `RunCLI` across positive and negative fixtures for all six rules (`SK024-R01`..`SK024-R06`) and all four stacks (`go`, `rust`, `jvm`, `dotnet`).
+2. **Fixture Materialization**: Manifests inside `testdata/fixtures/` are stored with `.txt` suffixes (`go.mod.txt`, `Cargo.toml.txt`, `build.gradle.txt`, `*.csproj.txt`) and special folders with `.dir` suffixes (`.github.dir`). `materializeFixture` restores their real names inside `t.TempDir()` before running each test.
+3. **Determinism Verification**: Runs `gen` and `verify` twice on identical inputs and asserts byte-for-byte identical JSON and Markdown outputs.
+4. **Lite Skill Integration**: Executes `skill/agents-md-by-stack/scripts/detect.sh` and `verify.sh` under POSIX `sh` to verify standalone operation without compiling Go.

@@ -1,30 +1,12 @@
 # Architecture
 
-## Purpose
+## Overview
 
-`github.com/Trysac/sk024-agents-md-by-stack` is a small, dependency-free Go library: Generate a minimal, verified AGENTS.md for Go, Rust, JVM or .NET repos by reading the project: real build, test and lint commands, no generic filler. Use when creating or auditing agent context files
+`agents-md-by-stack` (`sk024`) is structured as a zero-dependency Go library (`package agentsmdbystack`) with thin CLI wrappers under `cmd/amd` and `cmd/agents-md-by-stack`, plus a standalone POSIX `sh` Lite skill under `skill/agents-md-by-stack/`.
 
-## Shape
+## Components
 
-```text
-caller code --> package agentsmdbystack (repository root)
-                    |
-                    +-- pure functions, no I/O, no global mutable state
-                    +-- internal/ (optional private helpers)
-```
-
-- **Public API**: every exported identifier of the root package. Unexported identifiers and
-  `internal/` packages may change without a major version.
-- **Errors**: invalid input returns an error; exported sentinel errors (such as `ErrBlank`) let
-  callers branch with `errors.Is`. The library never panics on input, prints or exits.
-- **Side effects**: none. If a feature needs I/O, accept an interface (`io.Reader` or a small
-  custom one) instead of opening resources, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/check` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+1. **Repository Scanner (`scanRepository`)**: Walks the repository up to a bounded depth (3 levels) and bounded file count (`MaxScannedRepoFiles = 512`), reading each manifest, `Makefile`, and CI workflow through `readBoundedFile` (`MaxInputBytes = 1 MiB`).
+2. **Command Extractor (`extractRepoCommands`)**: Extracts build, test, and lint commands with exact `file:line` provenance from `Makefile` targets/recipes, `.github/workflows/*.yml` steps, and stack manifests (`go.mod`, `Cargo.toml`, `pom.xml`, `build.gradle*`, `gradlew`, `mvnw`, `*.csproj`, `*.sln`).
+3. **Draft Generator (`Generate`)**: Produces a deterministic,<=40-line `AGENTS.md` with `<!-- source: file:line -->` annotations on every line.
+4. **Rule Verifier (`Verify`)**: Enforces `SK024-R01` through `SK024-R06` and sorts findings deterministically by file, line, rule ID, and message.
