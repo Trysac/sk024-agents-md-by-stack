@@ -9,5 +9,5 @@ The factory exhausted its fix budget with the gates still failing; the code was 
 ## Follow-up 2026-12-04: CI coverage
 
 - Cause: Actions CI on Linux measured 79.0% total coverage (local Windows run: 80.9%), below the 80% gate; the duplicate entrypoint `cmd/agents-md-by-stack` added uncovered statements.
-- Fix: removed the duplicate entrypoint (`cmd/amd` is the documented one) and added an internal test for message truncation in `Error()` and `newError`.
+- Fix: removed the duplicate entrypoint (`cmd/amd` is the documented one) and added internal tests for message truncation (`Error()`, `newError`), finding order (`sortFindings`) and source lookup (`sourceExistsInRepo`). CI measured 79.9% after the first round, so the second round adds the last two.
 - Effort: about 15 minutes.
