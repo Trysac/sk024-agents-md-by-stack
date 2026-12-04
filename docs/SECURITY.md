@@ -1,23 +1,12 @@
-# Security notes
+# Security Policy & Threat Model
 
-## Threat model
+## Threat Model
 
-`github.com/Trysac/sk024-agents-md-by-stack` is a pure library without I/O. The main risks are:
+`agents-md-by-stack` processes untrusted repository files (`AGENTS.md`, `Makefile`, CI workflows, and build manifests).
 
-- **Supply chain**: a compromised dependency or CI action. Mitigation: standard library only,
-  `go.sum` verification, `govulncheck` in the local gates, Dependabot weekly updates, actions
-  pinned by commit SHA, minimal workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files are git-ignored.
-- **Insecure code**: disabled TLS verification, weak crypto, command injection. Mitigation: a
-  `security` gate (gosec, high severity fails, `#nosec` ignored); fix the code instead of silencing
-  it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input and return
-  explicit errors; never use `unsafe` or `os/exec` with untrusted data.
+### Guarantees
 
-## Publishing
-
-Releases are git tags served through the Go module proxy and checksum database. No registry token
-is stored in the repository.
-
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+1. **Never executes repository code**: Commands in `Makefile`, `gradlew`, `Cargo.toml`, or `AGENTS.md` are parsed strictly as text and never executed.
+2. **No network or environment access**: Neither the Go library nor the POSIX `sh` scripts perform network calls or read environment variables.
+3. **Bounded resource consumption**: Every inspected file is capped at `MaxInputBytes` (1 MiB) and repository traversal is capped at depth 3 and `MaxScannedRepoFiles` (512 files).
+4. **Destructive command detection (`SK024-R06`)**: Flags `rm -rf`, `curl`, `wget`, `git reset --hard`, and `git push --force` unless explicitly marked with `[UNSAFE: CONFIRMED]`.

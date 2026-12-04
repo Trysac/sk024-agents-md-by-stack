@@ -1,55 +1,59 @@
 # agents-md-by-stack
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/Trysac/sk024-agents-md-by-stack.svg)](https://pkg.go.dev/github.com/Trysac/sk024-agents-md-by-stack)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk024-agents-md-by-stack/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk024-agents-md-by-stack/actions/workflows/ci.yml)
-
-Generate a minimal, verified AGENTS.md for Go, Rust, JVM or .NET repos by reading the project: real build, test and lint commands, no generic filler. Use when creating or auditing agent context files
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Generate and verify minimal, evidence-backed `AGENTS.md` files for Go, Rust, JVM, and .NET repositories by reading manifests, Makefiles, and CI configurations without executing code.
 
 ## Install
 
-```sh
-go get github.com/Trysac/sk024-agents-md-by-stack
+```bash
+go install github.com/Trysac/sk024-agents-md-by-stack/cmd/amd@latest
 ```
-
-Requires Go 1.23 or newer. No dependencies outside the standard library.
 
 ## Usage
 
-```go
-package main
+Detect stack and verified commands, generate a minimal `AGENTS.md`, or verify an existing file:
 
-import (
-	"errors"
-	"fmt"
-
-	"github.com/Trysac/sk024-agents-md-by-stack"
-)
-
-func main() {
-	// Normalize trims surrounding whitespace and lower-cases the text.
-	out, _ := agentsmdbystack.Normalize("  Hello World ")
-	fmt.Println(out) // -> "hello world"
-
-	// Blank input is rejected explicitly instead of returning an empty string.
-	if _, err := agentsmdbystack.Normalize("   "); errors.Is(err, agentsmdbystack.ErrBlank) {
-		fmt.Println("rejected:", err)
-	}
-}
+```bash
+amd detect ./my-repo --format md
+amd gen ./my-repo --max-lines 40 --out AGENTS.md --format json
+amd verify ./my-repo --file AGENTS.md --format md
 ```
 
-## Documentation
+Example library usage:
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+```go
+rep, err := agentsmdbystack.Detect("./my-repo", agentsmdbystack.Options{})
+if err != nil {
+	panic(err)
+}
+out, _ := agentsmdbystack.FormatReport(rep, "md")
+fmt.Print(out)
+```
 
-## License
+Example output (`amd verify ./my-repo --format md`):
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+```markdown
+# Report: verify
+
+- **Repo**: `my-repo`
+- **Stack**: `go`
+- **Detected stacks**: `go`
+- **Findings**: 0
+
+## Manifests
+
+- `go.mod:1`
+
+## Verified Commands
+
+- **build**: `go build ./...` (source: `go.mod:1`)
+- **test**: `go test ./...` (source: `Makefile:5`)
+- **lint**: `make lint` (source: `Makefile:7`)
+```
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Verified with no findings |
+| `1` | One or more rule findings (`SK024-R01` through `SK024-R06`) |
+| `2` | Usage error or unreadable input |
