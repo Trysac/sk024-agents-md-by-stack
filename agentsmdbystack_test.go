@@ -24,6 +24,9 @@ var restoredManifestNames = map[string]string{
 	"build.gradle.txt":          "build.gradle",
 	"settings.gradle.kts.txt":   "settings.gradle.kts",
 	"Directory.Build.props.txt": "Directory.Build.props",
+	"Makefile.txt":              "Makefile",
+	"gradlew.txt":               "gradlew",
+	"App.sln.txt":               "App.sln",
 }
 
 var restoredDirNames = map[string]string{

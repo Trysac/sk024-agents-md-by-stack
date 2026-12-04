@@ -18,9 +18,6 @@ if [ ! -d "$repo" ]; then
 fi
 
 file_path="$repo/$target"
-if [ -f "$target" ]; then
-  file_path="$target"
-fi
 
 if [ ! -f "$file_path" ]; then
   echo "error: target file not found: $target" >&2
