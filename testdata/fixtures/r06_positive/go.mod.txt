@@ -1,0 +1,3 @@
+module example.com/r06
+
+go 1.23

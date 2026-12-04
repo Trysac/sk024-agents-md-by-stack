@@ -1,0 +1,8 @@
+name: CI
+on: [push]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: cargo test
+      - run: cargo clippy -- -D warnings
