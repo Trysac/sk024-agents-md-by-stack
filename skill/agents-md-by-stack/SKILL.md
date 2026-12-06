@@ -1,6 +1,8 @@
 ---
 name: agents-md-by-stack
 description: "Generate a minimal, verified AGENTS.md for Go, Rust, JVM or .NET repos by reading the project: real build, test and lint commands, no generic filler. Use when creating or auditing agent context files."
+metadata:
+  version: "1.0.0"
 ---
 
 # agents-md-by-stack (Lite)
@@ -12,6 +14,14 @@ Generate and verify a minimal `AGENTS.md` (maximum 40 lines) backed by real repo
 - Creating a minimal `AGENTS.md` or `CLAUDE.md` for a Go, Rust, JVM, or .NET project.
 - Extracting real build, test, and lint commands from manifests, `Makefile`, and CI.
 - Auditing an existing `AGENTS.md` to remove generic filler and unverified commands.
+
+## When NOT to use
+
+- Stacks other than Go, Rust, JVM and .NET: detection does not cover them, so the output would be filler.
+- Shortening an existing long AGENTS.md or CLAUDE.md: use agent-docs-compressor.
+- Security review of agent instructions: use agent-instructions-injection-review.
+- Writing skills rather than repo context: use skill-trigger-writer and skill-portability.
+- Repos whose build commands cannot run locally: the verify step needs the real commands to succeed.
 
 ## Agent Flow
 
